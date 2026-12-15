@@ -23,29 +23,16 @@ function requireBearerToken(req: Request, res: Response, next: NextFunction) {
     ? authorization.slice("Bearer ".length)
     : "";
 
-  if (supplied.length !== API_TOKEN.length) {
-    return res.status(401).json({ error: "Unauthorized" });
-  }
-
-  // Constant-time comparison for equal-length tokens.
   const a = Buffer.from(supplied);
   const b = Buffer.from(API_TOKEN);
-  const { timingSafeEqual } = awaitImportCrypto();
-  if (!timingSafeEqual(a, b)) {
+  if (a.length !== b.length || !timingSafeEqual(a, b)) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
   next();
 }
 
-function awaitImportCrypto() {
-  return { timingSafeEqual: (a: Buffer, b: Buffer) => {
-    // Node's timingSafeEqual is synchronous; imported at module scope below.
-    return timingSafeEqualNative(a, b);
-  }};
-}
-
-import { timingSafeEqual as timingSafeEqualNative } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 
 app.get("/health", (_req, res) => {
   res.json({

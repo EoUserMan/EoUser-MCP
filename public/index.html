@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>EoUser-BR • Criadores de Conteúdo</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="EoUser-BR início">
+      <span class="brand-mark">E</span>
+      <span><strong>EoUser-BR</strong><small>COMUNIDADE</small></span>
+    </a>
+    <a class="nav-link" href="#cc">Programa CC</a>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">PROGRAMA OFICIAL</p>
+      <h1>Seja um criador<br>do <span>EoUser-BR.</span></h1>
+      <p class="hero-copy">Solicite sua identificação CC e acompanhe a análise da equipe. A autorização é compartilhada com o UserMods.</p>
+      <div class="hero-pills"><span>Uma conta</span><span>Mesmo CC do UserMods</span><span>Revisão pela equipe</span></div>
+    </section>
+
+    <section class="panel" id="cc">
+      <div class="section-heading">
+        <div><p class="eyebrow">ÁREA DO CRIADOR</p><h2>Conta e autorização CC</h2></div>
+        <span class="status-dot" id="connection-dot">●</span>
+      </div>
+
+      <div id="auth-view">
+        <p class="muted">Entre com a mesma conta que você usa no UserMods ou crie uma nova.</p>
+        <div class="tabs">
+          <button class="tab active" id="login-tab" type="button">Entrar</button>
+          <button class="tab" id="signup-tab" type="button">Criar conta</button>
+        </div>
+        <form id="auth-form" class="form-grid">
+          <label>E-mail<input id="email" type="email" autocomplete="email" required maxlength="254"></label>
+          <label>Senha<input id="password" type="password" autocomplete="current-password" required minlength="8"></label>
+          <button class="primary full" id="auth-submit" type="submit">Entrar</button>
+        </form>
+      </div>
+
+      <div id="account-view" hidden>
+        <div class="account-row">
+          <div><p class="muted small">CONECTADO COMO</p><strong id="account-email"></strong></div>
+          <button class="secondary" id="logout" type="button">Sair</button>
+        </div>
+        <div class="membership" id="membership">
+          <span class="membership-icon">CC</span>
+          <div><strong id="membership-title">Verificando autorização...</strong><p id="membership-description" class="muted">Consultando o registro oficial.</p></div>
+        </div>
+
+        <div class="subsection">
+          <h3>Solicitar CC</h3>
+          <p class="muted">A solicitação é enviada para a mesma fila usada pelo UserMods. Requisito atual: pelo menos 1.000 inscritos no YouTube.</p>
+          <form id="request-form" class="form-grid">
+            <label>Friend ID<input id="friend-id" required minlength="3" maxlength="64" placeholder="Seu Friend Code do Among Us"></label>
+            <label>Nome do canal<input id="channel-name" required minlength="2" maxlength="120" placeholder="Nome do canal"></label>
+            <label>Inscritos no YouTube<input id="subscribers" type="number" min="1000" step="1" required placeholder="Ex.: 1500"></label>
+            <label>Link do canal<input id="channel-url" type="url" required maxlength="500" placeholder="https://youtube.com/@seucanal"></label>
+            <label class="full">Por que deseja a tag CC?<textarea id="reason" rows="4" required minlength="10" maxlength="2000" placeholder="Conte sobre seu conteúdo..."></textarea></label>
+            <button class="primary full" type="submit">Enviar solicitação CC</button>
+          </form>
+        </div>
+
+        <div class="subsection">
+          <h3>Minhas solicitações</h3>
+          <div id="my-requests" class="stack"><p class="muted">Carregando...</p></div>
+        </div>
+      </div>
+
+      <div id="admin-view" class="subsection" hidden>
+        <div class="section-heading"><div><p class="eyebrow">EQUIPE</p><h2>Painel CC</h2></div><span class="admin-label">OWNER</span></div>
+        <p class="muted">Aprovar ou rejeitar solicitações e revogar autorizações já concedidas.</p>
+        <div id="admin-requests" class="stack"><p class="muted">Carregando solicitações...</p></div>
+        <h3 class="admin-subtitle">Criadores autorizados</h3>
+        <div id="admin-memberships" class="stack"><p class="muted">Carregando...</p></div>
+      </div>
+
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer><span>EoUser-BR</span><span>CC compartilhado com UserMods</span></footer>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

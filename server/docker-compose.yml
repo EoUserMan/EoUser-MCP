@@ -1,0 +1,52 @@
+services:
+  impostor:
+    image: aeonlucid/impostor:nightly
+    container_name: eouser-br-impostor
+    restart: unless-stopped
+    environment:
+      IMPOSTOR_Server__PublicIp: ${EOBR_PUBLIC_IP}
+      IMPOSTOR_Server__PublicPort: "22023"
+      IMPOSTOR_Server__ListenIp: "0.0.0.0"
+      IMPOSTOR_Server__ListenPort: "22023"
+      IMPOSTOR_HttpServer__Enabled: "true"
+      IMPOSTOR_HttpServer__ListenIp: "0.0.0.0"
+      IMPOSTOR_HttpServer__ListenPort: "22023"
+      IMPOSTOR_AntiCheat__Enabled: "true"
+      IMPOSTOR_AntiCheat__ForbidProtocolExtensions: "true"
+    ports:
+      - "22023:22023/udp"
+    volumes:
+      - impostor-data:/app
+    networks:
+      - eouser-br
+    healthcheck:
+      test: ["CMD-SHELL", "dotnet --info >/dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    container_name: eouser-br-caddy
+    restart: unless-stopped
+    environment:
+      EOBR_DOMAIN: ${EOBR_DOMAIN}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - impostor
+    networks:
+      - eouser-br
+
+networks:
+  eouser-br:
+
+volumes:
+  impostor-data:
+  caddy-data:
+  caddy-config:

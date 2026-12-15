@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check website JavaScript syntax
+        run: node --check public/app.js
       - name: Type-check
         run: npm run typecheck
       - name: Build

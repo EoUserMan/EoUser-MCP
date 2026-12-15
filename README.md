@@ -1,59 +1,63 @@
 # EoUser-BR
 
-**EoUser-BR** is a community project exploring a secure, multi-user control service for EoUser-BR infrastructure, with an MCP interface and a web-friendly API for Android and Windows clients.
+**EoUser-BR** is a community project for a secure, multi-user service, with a responsive website, an HTTP API, and an MCP interface for compatible clients.
 
 > MCP is the integration technology. The project name is **EoUser-BR**.
 
-## Project goals
+## Shared CC system
 
-- One account per community member.
-- Each member can access only their own connected resources.
-- Never share Playit credentials, agent secrets, or tunnel ownership between members.
-- Provide a service that can be used by Android and Windows clients.
-- Keep the initial development stack free and open-source where practical.
+The EoUser-BR website and UserMods use the same Supabase project and the same Supabase Auth accounts.
+
+- A creator can sign in with the same account used in UserMods.
+- Applications from the website and UserMods enter the same public.cc_requests queue.
+- public.cc_memberships is the canonical CC authorization.
+- Only an authorized owner can approve, reject, or revoke CC.
+- Approval and revocation are checked by the server; browser-side UI is not an authorization boundary.
+
+The website includes account creation/login, CC application submission, application history, creator status, and an owner review panel.
 
 ## Current status
 
-This repository contains the initial server foundation. It does **not** yet connect to Playit, create tunnels, or host an always-on public game server.
+Implemented:
+- Responsive CC website served from the Express app.
+- Shared Supabase Auth with UserMods.
+- Shared CC request queue and canonical membership table.
+- Owner-only review Edge Function with approve, reject, and revoke actions.
+- API endpoint GET /api/cc/status, which validates a Supabase access token and returns the caller's CC status.
+- MCP endpoint and health endpoint.
 
-### Planned milestones
-
-1. **Foundation:** HTTP health endpoint, MCP endpoint, and bearer-token authentication.
-2. **Accounts:** individual user identity and secure credential storage.
-3. **Agent connection:** investigate supported Playit agent interfaces and per-user pairing.
-4. **Tunnel tools:** list and inspect only the authenticated user's tunnels.
-5. **Client:** responsive web panel for Android and Windows.
-6. **Deployment:** choose a free hosting approach after validating its limits.
-
-## Requirements
-
-- Node.js 20 or newer
-- npm
+Not implemented:
+- Playit integration, tunnel creation, or always-on game-server hosting.
+- Impostor connection and automatic kick when a non-CC user attempts to create a modded room.
+- Production multi-user MCP identity; the MCP route still uses a development bearer token.
 
 ## Run locally
 
-1. Copy `.env.example` to `.env`.
-2. Set a long, random `EOBR_API_TOKEN`.
-3. Install dependencies: `npm install`.
-4. Start development mode: `npm run dev`.
+Requirements: Node.js 20+ and npm.
 
-The server listens on port `3000` by default.
+1. Copy .env.example to .env.
+2. Set EOBR_API_TOKEN to a random value of at least 32 characters.
+3. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY.
+4. Run npm install.
+5. Run npm run dev.
+6. Open http://localhost:3000.
 
-- Health: `GET /health`
-- MCP: `POST /mcp`
-
-The MCP endpoint requires `Authorization: Bearer <token>`.
+Routes:
+- Website: GET /
+- Health: GET /health
+- CC status: GET /api/cc/status (requires Authorization: Bearer <Supabase access token>)
+- MCP: POST /mcp (requires Authorization: Bearer <EOBR_API_TOKEN>)
 
 ## Configuration
 
 | Variable | Description |
 | --- | --- |
-| `PORT` | HTTP port (default: `3000`) |
-| `EOBR_API_TOKEN` | Initial single-instance bearer token; replace with per-user auth before public multi-user deployment |
+| PORT | HTTP port (default: 3000) |
+| EOBR_API_TOKEN | Development bearer token for the MCP endpoint |
+| SUPABASE_URL | Existing UserMods Supabase project URL |
+| SUPABASE_PUBLISHABLE_KEY | Public Supabase publishable key; safe for browser use |
 
-## Security notice
-
-The initial token is only a development gate. Do not publish a shared token or deploy this first milestone as a public multi-user service. Per-user authentication, account isolation, rate limiting, and secure secret storage are required before community release.
+Never expose the Supabase service_role key. It is used only by Supabase's Edge Function secret configuration.
 
 ## License
 

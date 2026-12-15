@@ -1,0 +1,3 @@
+{$EOBR_DOMAIN} {
+    reverse_proxy impostor:22023
+}

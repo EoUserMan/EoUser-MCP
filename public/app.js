@@ -58,11 +58,21 @@ async function getUser() {
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const statusLabel = (s) => ({ pending:"Em análise", approved:"Aprovado", rejected:"Rejeitado", revoked:"Revogado" }[s] || "Sem solicitação");
 const dateLabel = (v) => v ? new Date(v).toLocaleString("pt-BR") : "—";
+const safeHttpUrl = (value) => {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) ? esc(url.href) : "#";
+  } catch { return "#"; }
+};
 
 async function loadMembership() {
-  const rows = await request(`/rest/v1/cc_memberships?select=status,approved_at,revoked_at,updated_at&user_id=eq.${encodeURIComponent(currentUser.id)}&limit=1`);
-  const membership = rows?.[0] || null;
-  const status = membership?.status || "none";
+  const response = await fetch("/api/cc/status", {
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data?.error || "Não foi possível consultar o CC.");
+  const membership = data.membership || null;
+  const status = data.status || "none";
   $("membership-title").textContent = status === "approved" ? "CC aprovado" : status === "revoked" ? "CC revogado" : "Você ainda não possui CC";
   $("membership-description").textContent = status === "approved"
     ? "Sua autorização está ativa no UserMods e no EoUser-BR."
@@ -77,7 +87,7 @@ async function loadMyRequests() {
     <article class="item">
       <div class="item-head"><strong>${esc(r.channel_name)}</strong><span class="pill ${esc(r.status)}">${esc(statusLabel(r.status))}</span></div>
       <p class="meta">${esc(r.subscribers)} inscritos · ${esc(r.friend_id)} · ${esc(dateLabel(r.created_at))}</p>
-      <a class="meta" href="${esc(r.channel_url)}" target="_blank" rel="noopener noreferrer">Abrir canal</a>
+      <a class="meta" href="${safeHttpUrl(r.channel_url)}" target="_blank" rel="noopener noreferrer">Abrir canal</a>
       <p class="reason">${esc(r.reason)}</p>
     </article>`).join("") : '<p class="muted">Você ainda não enviou uma solicitação.</p>';
 }
@@ -93,7 +103,7 @@ async function loadAdmin() {
       <div class="item-head"><strong>${esc(r.channel_name)}</strong><span class="pill ${esc(r.status)}">${esc(statusLabel(r.status))}</span></div>
       <p class="meta">User ID: ${esc(r.user_id)}</p>
       <p class="meta">Friend ID: ${esc(r.friend_id)} · ${esc(r.subscribers)} inscritos</p>
-      <a class="meta" href="${esc(r.channel_url)}" target="_blank" rel="noopener noreferrer">Abrir canal</a>
+      <a class="meta" href="${safeHttpUrl(r.channel_url)}" target="_blank" rel="noopener noreferrer">Abrir canal</a>
       <p class="reason">${esc(r.reason)}</p>
       <p class="meta">Enviado: ${esc(dateLabel(r.created_at))}</p>
       ${r.status === "pending" ? `<div class="actions"><button class="secondary" data-review="rejected" data-id="${esc(r.id)}">Rejeitar</button><button class="primary" data-review="approved" data-id="${esc(r.id)}">Aprovar CC</button></div>` : ""}

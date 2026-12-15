@@ -15,15 +15,8 @@ services:
       IMPOSTOR_AntiCheat__ForbidProtocolExtensions: "true"
     ports:
       - "22023:22023/udp"
-    volumes:
-      - impostor-data:/app
     networks:
       - eouser-br
-    healthcheck:
-      test: ["CMD-SHELL", "dotnet --info >/dev/null 2>&1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
 
   caddy:
     image: caddy:2
@@ -47,6 +40,5 @@ networks:
   eouser-br:
 
 volumes:
-  impostor-data:
   caddy-data:
   caddy-config:
